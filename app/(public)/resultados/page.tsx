@@ -24,7 +24,7 @@ import {
 
 export default function ResultadosPage() {
   return (
-    <div className="container py-8">
+    <div className="container py-8 animate-page-enter">
       <div className="mb-6">
         <h1 className="text-lg font-semibold mb-1">Resultados</h1>
         <p className="text-sm text-muted-foreground">

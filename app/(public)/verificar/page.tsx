@@ -22,7 +22,7 @@ export default function VerificarPage() {
   };
 
   return (
-    <div className="container py-8 max-w-lg">
+    <div className="container py-8 max-w-lg animate-page-enter">
       <div className="mb-6">
         <h1 className="text-lg font-semibold mb-1">Verificar mi voto</h1>
         <p className="text-sm text-muted-foreground">

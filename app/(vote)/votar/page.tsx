@@ -15,7 +15,7 @@ import { activeConsultas, formatConsultaType, formatNumber } from "@/lib/mock-da
 
 export default function VotarPage() {
   return (
-    <div className="container py-8 max-w-2xl">
+    <div className="container py-8 max-w-2xl animate-page-enter">
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-1">
           <Vote className="h-4 w-4" />

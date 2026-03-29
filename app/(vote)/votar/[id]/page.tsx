@@ -44,7 +44,7 @@ export default function VotarConsultaPage({
 
   if (step === "receipt") {
     return (
-      <div className="container py-8 max-w-lg">
+      <div className="container py-8 max-w-lg animate-page-enter">
         <Card>
           <CardHeader className="pb-3 text-center">
             <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10">
@@ -106,7 +106,7 @@ export default function VotarConsultaPage({
   }
 
   return (
-    <div className="container py-8 max-w-lg">
+    <div className="container py-8 max-w-lg animate-page-enter">
       <Button
         variant="ghost"
         size="sm"

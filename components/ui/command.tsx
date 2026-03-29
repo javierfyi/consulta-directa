@@ -23,10 +23,20 @@ const Command = React.forwardRef<
 ));
 Command.displayName = CommandPrimitive.displayName;
 
+/**
+ * Emil: Command menu opens INSTANTLY — no animation.
+ * Users trigger this 100+ times/day via ⌘K. Animation would feel slow.
+ */
 function CommandDialog({ children, ...props }: DialogProps) {
   return (
     <Dialog {...props}>
-      <DialogContent className="overflow-hidden p-0 shadow-lg">
+      <DialogContent
+        className="overflow-hidden p-0 shadow-lg"
+        style={{
+          // Emil: NO animation for high-frequency actions
+          animationDuration: "0ms",
+        }}
+      >
         <DialogTitle>
           <VisuallyHidden>Búsqueda</VisuallyHidden>
         </DialogTitle>
@@ -114,7 +124,11 @@ const CommandItem = React.forwardRef<
   <CommandPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none data-[selected='true']:bg-accent data-[selected='true']:text-accent-foreground data-[disabled='true']:pointer-events-none data-[disabled='true']:opacity-50",
+      "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none",
+      // Emil: 100ms transition for hover/selection states
+      "transition-colors duration-100",
+      "data-[selected='true']:bg-accent data-[selected='true']:text-accent-foreground",
+      "data-[disabled='true']:pointer-events-none data-[disabled='true']:opacity-50",
       className
     )}
     {...props}

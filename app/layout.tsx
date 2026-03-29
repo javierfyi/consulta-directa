@@ -26,7 +26,17 @@ export default function RootLayout({
         >
           {children}
           <CommandMenu />
-          <Toaster position="bottom-right" />
+          <Toaster
+            position="bottom-right"
+            richColors
+            duration={4000}
+            toastOptions={{
+              style: {
+                // Emil: toasts enter from bottom with ease-out
+                animationTimingFunction: "var(--ease-out)",
+              },
+            }}
+          />
         </ThemeProvider>
       </body>
     </html>
