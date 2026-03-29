@@ -1,0 +1,157 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+model Municipio {
+  id        String    @id @default(cuid())
+  nombre    String
+  estado    String
+  clave     String    @unique // Clave INEGI
+  geom      Unsupported("geometry(MultiPolygon, 4326)")?
+  colonias  Colonia[]
+  consultas Consulta[]
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("municipios")
+}
+
+model Colonia {
+  id           String    @id @default(cuid())
+  nombre       String
+  codigoPostal String    @map("codigo_postal")
+  municipioId  String    @map("municipio_id")
+  municipio    Municipio @relation(fields: [municipioId], references: [id])
+  geom         Unsupported("geometry(MultiPolygon, 4326)")?
+  consultas    Consulta[]
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("colonias")
+}
+
+enum TipoConsulta {
+  PRESUPUESTO_PARTICIPATIVO
+  CONSULTA_CIUDADANA
+  ENCUESTA
+  PLEBISCITO
+}
+
+enum EstadoConsulta {
+  BORRADOR
+  ACTIVA
+  CERRADA
+  CANCELADA
+}
+
+model Consulta {
+  id          String         @id @default(cuid())
+  titulo      String
+  descripcion String         @db.Text
+  tipo        TipoConsulta
+  estado      EstadoConsulta @default(BORRADOR)
+  fechaInicio DateTime       @map("fecha_inicio")
+  fechaFin    DateTime       @map("fecha_fin")
+  municipioId String?        @map("municipio_id")
+  municipio   Municipio?     @relation(fields: [municipioId], references: [id])
+  coloniaId   String?        @map("colonia_id")
+  colonia     Colonia?       @relation(fields: [coloniaId], references: [id])
+  opciones    Opcion[]
+  votos       Voto[]
+  merkleTree  MerkleTree?
+  compromisos Compromiso[]
+  presupuesto Decimal?       @db.Decimal(12, 2)
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  @@map("consultas")
+}
+
+model Opcion {
+  id          String   @id @default(cuid())
+  titulo      String
+  descripcion String?  @db.Text
+  consultaId  String   @map("consulta_id")
+  consulta    Consulta @relation(fields: [consultaId], references: [id], onDelete: Cascade)
+  votos       Voto[]
+  orden       Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("opciones")
+}
+
+model Ciudadano {
+  id                  String              @id @default(cuid())
+  curpHash            String              @unique @map("curp_hash")
+  nivelVerificacion   NivelVerificacion   @default(NINGUNO) @map("nivel_verificacion")
+  emailHash           String?             @unique @map("email_hash")
+  telefonoHash        String?             @unique @map("telefono_hash")
+  votos               Voto[]
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
+
+  @@map("ciudadanos")
+}
+
+enum NivelVerificacion {
+  NINGUNO
+  BASICO       // Email + teléfono verificado
+  VERIFICADO   // INE/CURP verificado
+  COMPLETO     // Verificación biométrica
+}
+
+model Voto {
+  id            String     @id @default(cuid())
+  ciudadanoId   String     @map("ciudadano_id")
+  ciudadano     Ciudadano  @relation(fields: [ciudadanoId], references: [id])
+  consultaId    String     @map("consulta_id")
+  consulta      Consulta   @relation(fields: [consultaId], references: [id])
+  opcionId      String     @map("opcion_id")
+  opcion        Opcion     @relation(fields: [opcionId], references: [id])
+  hashCiudadano String     @map("hash_ciudadano") // Hash anónimo para verificación
+  merkleLeaf    String     @map("merkle_leaf")     // Hoja del Merkle tree
+  timestamp     DateTime   @default(now())
+
+  @@unique([ciudadanoId, consultaId]) // Un voto por ciudadano por consulta
+  @@map("votos")
+}
+
+model MerkleTree {
+  id         String   @id @default(cuid())
+  consultaId String   @unique @map("consulta_id")
+  consulta   Consulta @relation(fields: [consultaId], references: [id])
+  rootHash   String   @map("root_hash")
+  treeData   Json     @map("tree_data") // Árbol serializado
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("merkle_trees")
+}
+
+enum EstadoCompromiso {
+  PENDIENTE
+  EN_PROGRESO
+  COMPLETADO
+  CANCELADO
+}
+
+model Compromiso {
+  id          String           @id @default(cuid())
+  consultaId  String           @map("consulta_id")
+  consulta    Consulta         @relation(fields: [consultaId], references: [id])
+  descripcion String           @db.Text
+  estado      EstadoCompromiso @default(PENDIENTE)
+  evidencia   String?          @db.Text // URL o descripción de evidencia
+  fechaLimite DateTime?        @map("fecha_limite")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  @@map("compromisos")
+}
